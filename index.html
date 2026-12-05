@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Auto Video Clipper</title>
+  <style>
+    :root {
+      --bg-primary: #0f1117;
+      --bg-secondary: #181b24;
+      --bg-card: #1f2330;
+      --bg-input: #272c3d;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #2e3446;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 18px 0 22px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Card */
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Upload Button */
+    .file-input-hidden {
+      display: none;
+    }
+
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-color: var(--bg-card);
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 26px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-zone:active,
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background-color: rgba(99, 102, 241, 0.08);
+    }
+
+    .upload-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .upload-zone strong {
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .upload-zone span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Video Info Box */
+    .video-info {
+      display: none;
+      margin-top: 14px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .video-info.active {
+      display: block;
+    }
+
+    .preview-wrapper {
+      width: 100%;
+      background: #000;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 10px;
+      max-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sourceVideo {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .meta-item {
+      background: var(--bg-input);
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .meta-item small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-item span {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Preset Buttons */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .preset-btn.active {
+      background-color: rgba(99, 102, 241, 0.18);
+      border-color: var(--accent);
+      color: #a5b4fc;
+    }
+
+    .custom-duration-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-input);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .custom-duration-group label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .custom-duration-group input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .custom-duration-group span {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .estimate-badge {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.12);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Aspect Ratio Options */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ratio-btn {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ratio-btn.active {
+      background-color: rgba(99, 102, 241, 0.18);
+      border-color: var(--accent);
+    }
+
+    .ratio-icon {
+      border: 2px solid currentColor;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .ratio-icon.orig {
+      width: 26px;
+      height: 16px;
+    }
+
+    .ratio-icon.vert {
+      width: 15px;
+      height: 26px;
+    }
+
+    .ratio-btn strong {
+      font-size: 0.9rem;
+    }
+
+    .ratio-btn small {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    /* Primary Action Button */
+    .btn-primary {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background-color: var(--danger);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-danger:active {
+      background-color: var(--danger-hover);
+    }
+
+    /* Progress Section */
+    .progress-card {
+      display: none;
+      border-color: var(--accent);
+    }
+
+    .progress-card.active {
+      display: block;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #a855f7);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .progress-note {
+      font-size: 0.78rem;
+      color: var(--warning);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Live Render Preview Canvas */
+    .render-preview-box {
+      margin-top: 12px;
+      background: #000;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-height: 220px;
+    }
+
+    #renderCanvas {
+      max-width: 100%;
+      max-height: 220px;
+      display: block;
+    }
+
+    /* Output Clips Section */
+    .results-section {
+      display: none;
+    }
+
+    .results-section.active {
+      display: block;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .results-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .clip-count-badge {
+      background: var(--success);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .clip-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .clip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .clip-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .clip-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .clip-video {
+      width: 100%;
+      max-height: 280px;
+      background: #000;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .btn-download {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      background-color: var(--success);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border-radius: var(--radius-md);
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-download:active {
+      background-color: var(--success-hover);
+    }
+
+    /* Alert Box */
+    .alert-box {
+      display: none;
+      background-color: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .alert-box.active {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 24px;
+      padding: 0 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>✂️ Auto Video Clipper</h1>
+      <p>Potong video otomatis 100% lokal di browser HP tanpa upload ke server</p>
+    </header>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- LANGKAH 1: PILIH VIDEO -->
+    <section class="card">
+      <div class="card-title">
+        <span class="step-badge">1</span>
+        <span>Pilih Video dari Galeri</span>
+      </div>
+
+      <input type="file" id="videoInput" class="file-input-hidden" accept="video/mp4,video/quicktime,video/webm,video/*" />
+      <label for="videoInput" class="upload-zone" id="uploadZone">
+        <div class="upload-icon">🎬</div>
+        <strong>Ketuk untuk Memilih Video</strong>
+        <span>Mendukung format MP4, MOV, atau WebM</span>
+      </label>
+
+      <div id="videoInfo" class="video-info">
+        <div class="preview-wrapper">
+          <video id="sourceVideo" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <small>Durasi Total</small>
+            <span id="metaDuration">00:00</span>
+          </div>
+          <div class="meta-item">
+            <small>Resolusi</small>
+            <span id="metaResolution">-</span>
+          </div>
+          <div class="meta-item">
+            <small>Ukuran File</small>
+            <span id="metaSize">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2: DURASI PER KLIP -->
+    <section class="card">
+      <div class="card-title">
+        <span class="step-badge">2</span>
+        <span>Atur Durasi per Klip</span>
+      </div>
+
+      <div class="preset-grid">
+        <button type="button" class="preset-btn active" data-sec="15">15 Detik</button>
+        <button type="button" class="preset-btn" data-sec="30">30 Detik</button>
+        <button type="button" class="preset-btn" data-sec="60">60 Detik</button>
+      </div>
+
+      <div class="custom-duration-group">
+        <label for="durationInput">Durasi Kustom:</label>
+        <input type="number" id="durationInput" min="2" max="600" value="15" inputmode="numeric" />
+        <span>detik</span>
+      </div>
+
+      <div id="estimateBadge" class="estimate-badge">
+        Pilih video terlebih dahulu untuk melihat estimasi jumlah klip
+      </div>
+    </section>
+
+    <!-- LANGKAH 3: RASIO ASPEK -->
+    <section class="card">
+      <div class="card-title">
+        <span class="step-badge">3</span>
+        <span>Pilih Rasio Aspek Output</span>
+      </div>
+
+      <div class="ratio-grid">
+        <button type="button" class="ratio-btn active" data-ratio="original">
+          <span class="ratio-icon orig"></span>
+          <strong>Asli (Original)</strong>
+          <small>Mempertahankan ukuran & rasio video asli</small>
+        </button>
+
+        <button type="button" class="ratio-btn" data-ratio="9:16">
+          <span class="ratio-icon vert"></span>
+          <strong>Vertikal 9:16</strong>
+          <small>Auto Center-Crop untuk TikTok / Reels / Shorts</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- TOMBOL MULAI PROSES -->
+    <section class="card">
+      <button type="button" id="startBtn" class="btn-primary" disabled>
+        <span>⚡ Mulai Potong Otomatis</span>
+      </button>
+    </section>
+
+    <!-- INDIKATOR PROGRES -->
+    <section id="progressCard" class="card progress-card">
+      <div class="progress-header">
+        <span id="progressStatus">Mempersiapkan pemrosesan...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progressBarFill" class="progress-bar-fill"></div>
+      </div>
+      <div class="render-preview-box">
+        <canvas id="renderCanvas"></canvas>
+      </div>
+      <p class="progress-note">⚠️ Jangan tutup browser atau kunci layar HP saat proses berlangsung.</p>
+      <button type="button" id="cancelBtn" class="btn-danger">Batalkan Proses</button>
+    </section>
+
+    <!-- HASIL KLIP -->
+    <section id="resultsSection" class="results-section">
+      <div class="results-header">
+        <h2>🎉 Hasil Potongan Klip</h2>
+        <span id="clipCountBadge" class="clip-count-badge">0 Klip</span>
+      </div>
+      <div id="clipsContainer"></div>
+    </section>
+
+    <footer>
+      Semua pemrosesan video dilakukan langsung di perangkat Anda menggunakan HTML5 Canvas & MediaRecorder API.
+    </footer>
+  </div>
+
+  <!-- Hidden video khusus untuk proses rendering agar tidak mengganggu player preview -->
+  <video id="workerVideo" playsinline muted style="display:none;"></video>
+
+  <script>
+    (function () {
+      // Elemen DOM
+      const videoInput = document.getElementById('videoInput');
+      const uploadZone = document.getElementById('uploadZone');
+      const videoInfo = document.getElementById('videoInfo');
+      const sourceVideo = document.getElementById('sourceVideo');
+      const workerVideo = document.getElementById('workerVideo');
+      const metaDuration = document.getElementById('metaDuration');
+      const metaResolution = document.getElementById('metaResolution');
+      const metaSize = document.getElementById('metaSize');
+
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const durationInput = document.getElementById('durationInput');
+      const estimateBadge = document.getElementById('estimateBadge');
+
+      const ratioBtns = document.querySelectorAll('.ratio-btn');
+      const startBtn = document.getElementById('startBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+
+      const progressCard = document.getElementById('progressCard');
+      const progressStatus = document.getElementById('progressStatus');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressBarFill = document.getElementById('progressBarFill');
+      const renderCanvas = document.getElementById('renderCanvas');
+      const ctx = renderCanvas.getContext('2d');
+
+      const resultsSection = document.getElementById('resultsSection');
+      const clipCountBadge = document.getElementById('clipCountBadge');
+      const clipsContainer = document.getElementById('clipsContainer');
+      const alertBox = document.getElementById('alertBox');
+
+      // State Aplikasi
+      let selectedFile = null;
+      let fileURL = null;
+      let videoDuration = 0;
+      let videoWidth = 0;
+      let videoHeight = 0;
+      let selectedRatio = 'original';
+      let isProcessing = false;
+      let abortRequested = false;
+      let activeRecorder = null;
+      let activeAnimFrame = null;
+      let activeAudioCtx = null;
+      let generatedUrls = [];
+
+      // Utilitas Format Waktu & Ukuran
+      function formatTime(seconds) {
+        if (!isFinite(seconds) || seconds < 0) return '00:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+      }
+
+      function showAlert(msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function hideAlert() {
+        alertBox.classList.remove('active');
+        alertBox.textContent = '';
+      }
+
+      function updateEstimate() {
+        const clipSec = parseInt(durationInput.value, 10);
+        if (!videoDuration || !clipSec || clipSec <= 0) {
+          estimateBadge.textContent = 'Pilih video terlebih dahulu untuk melihat estimasi jumlah klip';
+          return;
+        }
+        const totalClips = Math.ceil(videoDuration / clipSec);
+        estimateBadge.textContent = `Estimasi hasil: ${totalClips} klip (masing-masing ±${clipSec} detik)`;
+      }
+
+      // Event: Pilih File Video
+      videoInput.addEventListener('change', (e) => {
+        hideAlert();
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('video/')) {
+          showAlert('File yang dipilih bukan format video yang valid.');
+          return;
+        }
+
+        if (fileURL) {
+          URL.revokeObjectURL(fileURL);
+        }
+
+        selectedFile = file;
+        fileURL = URL.createObjectURL(file);
+
+        sourceVideo.src = fileURL;
+        workerVideo.src = fileURL;
+
+        sourceVideo.onloadedmetadata = () => {
+          videoDuration = sourceVideo.duration;
+          videoWidth = sourceVideo.videoWidth;
+          videoHeight = sourceVideo.videoHeight;
+
+          metaDuration.textContent = formatTime(videoDuration);
+          metaResolution.textContent = `${videoWidth}×${videoHeight}`;
+          metaSize.textContent = formatBytes(file.size);
+
+          videoInfo.classList.add('active');
+          uploadZone.querySelector('strong').textContent = file.name;
+          uploadZone.querySelector('span').textContent = 'Ketuk untuk mengganti video lain';
+          startBtn.disabled = false;
+          updateEstimate();
+        };
+
+        sourceVideo.onerror = () => {
+          showAlert('Gagal memuat video. Pastikan format video didukung oleh browser HP Anda.');
+          startBtn.disabled = true;
+        };
+      });
+
+      // Event: Preset Durasi
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          durationInput.value = btn.dataset.sec;
+          updateEstimate();
+        });
+      });
+
+      durationInput.addEventListener('input', () => {
+        presetBtns.forEach((b) => {
+          b.classList.toggle('active', b.dataset.sec === durationInput.value);
+        });
+        updateEstimate();
+      });
+
+      // Event: Pilihan Rasio Aspek
+      ratioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ratioBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedRatio = btn.dataset.ratio;
+        });
+      });
+
+      // Deteksi MIME Type Terbaik yang Didukung Browser
+      function getSupportedMimeType() {
+        const types = [
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        for (const type of types) {
+          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)) {
+            return type;
+          }
+        }
+        return '';
+      }
+
+      // Hitung Dimensi Canvas & Area Crop
+      function computeCropGeometry() {
+        let sx = 0, sy = 0, sWidth = videoWidth, sHeight = videoHeight;
+        let outWidth = videoWidth, outHeight = videoHeight;
+
+        if (selectedRatio === '9:16') {
+          const targetRatio = 9 / 16;
+          const currentRatio = videoWidth / videoHeight;
+
+          if (currentRatio > targetRatio) {
+            // Video lebih lebar dari 9:16 (misal 16:9 landscape) -> crop sisi kiri & kanan (center crop)
+            sWidth = Math.round(videoHeight * targetRatio);
+            sHeight = videoHeight;
+            sx = Math.round((videoWidth - sWidth) / 2);
+            sy = 0;
+          } else {
+            // Video lebih tinggi dari 9:16 -> crop atas & bawah
+            sWidth = videoWidth;
+            sHeight = Math.round(videoWidth / targetRatio);
+            sx = 0;
+            sy = Math.round((videoHeight - sHeight) / 2);
+          }
+
+          // Batasi resolusi maksimal agar HP tidak lag/kehabisan RAM (maks lebar 720px untuk 9:16)
+          const maxOutW = 720;
+          if (sWidth > maxOutW) {
+            outWidth = maxOutW;
+            outHeight = Math.round(maxOutW / targetRatio);
+          } else {
+            outWidth = sWidth;
+            outHeight = sHeight;
+          }
+        } else {
+          // Rasio asli: batasi maksimal 1280px pada sisi terpanjang agar stabil di smartphone
+          const maxDim = 1280;
+          if (videoWidth > maxDim || videoHeight > maxDim) {
+            const scale = maxDim / Math.max(videoWidth, videoHeight);
+            outWidth = Math.round(videoWidth * scale);
+            outHeight = Math.round(videoHeight * scale);
+          }
+        }
+
+        // Pastikan dimensi genap untuk kompatibilitas encoder video (H.264 / VP8)
+        outWidth = outWidth % 2 === 0 ? outWidth : outWidth - 1;
+        outHeight = outHeight % 2 === 0 ? outHeight : outHeight - 1;
+
+        return { sx, sy, sWidth, sHeight, outWidth, outHeight };
+      }
+
+      // Seek Video dengan Promise
+      function seekVideo(videoEl, time) {
+        return new Promise((resolve, reject) => {
+          const onSeeked = () => {
+            cleanup();
+            resolve();
+          };
+          const onError = (err) => {
+            cleanup();
+            reject(err);
+          };
+          const cleanup = () => {
+            videoEl.removeEventListener('seeked', onSeeked);
+            videoEl.removeEventListener('error', onError);
+          };
+          videoEl.addEventListener('seeked', onSeeked);
+          videoEl.addEventListener('error', onError);
+          videoEl.currentTime = time;
+        });
+      }
+
+      // Setup Audio Stream dari Video Asli
+      function createAudioCaptureStream(videoEl) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+
+          if (!activeAudioCtx) {
+            activeAudioCtx = new AudioContextClass();
+          }
+          if (activeAudioCtx.state === 'suspended') {
+            activeAudioCtx.resume();
+          }
+
+          // Gunakan captureStream jika tersedia untuk mengambil track audio tanpa mute masalah
+          if (typeof videoEl.captureStream === 'function') {
+            const stream = videoEl.captureStream();
+            const audioTracks = stream.getAudioTracks();
+            if (audioTracks.length > 0) {
+              return new MediaStream(audioTracks);
+            }
+          } else if (typeof videoEl.mozCaptureStream === 'function') {
+            const stream = videoEl.mozCaptureStream();
+            const audioTracks = stream.getAudioTracks();
+            if (audioTracks.length > 0) {
+              return new MediaStream(audioTracks);
+            }
+          }
+          return null;
+        } catch (err) {
+          console.warn('Audio capture fallback:', err);
+          return null;
+        }
+      }
+
+      // Proses Satu Klip Video
+      function recordSingleClip(clipIndex, totalClips, startTime, endTime, geometry, mimeType) {
+        return new Promise(async (resolve, reject) => {
+          if (abortRequested) {
+            return reject(new Error('Dibatalkan oleh pengguna'));
+          }
+
+          try {
+            // Unmute workerVideo agar track audio terekam (volume kecil/normal)
+            workerVideo.muted = false;
+            workerVideo.volume = 1.0;
+
+            await seekVideo(workerVideo, startTime);
+
+            // Gambar frame pertama segera ke canvas
+            ctx.drawImage(
+              workerVideo,
+              geometry.sx, geometry.sy, geometry.sWidth, geometry.sHeight,
+              0, 0, geometry.outWidth, geometry.outHeight
+            );
+
+            // Gabungkan video stream dari canvas + audio stream dari video
+            const canvasStream = renderCanvas.captureStream(30);
+            const combinedStream = new MediaStream();
+
+            canvasStream.getVideoTracks().forEach((track) => combinedStream.addTrack(track));
+
+            const audioStream = createAudioCaptureStream(workerVideo);
+            if (audioStream) {
+              audioStream.getAudioTracks().forEach((track) => combinedStream.addTrack(track));
+            }
+
+            const recordedChunks = [];
+            const recorderOptions = mimeType ? { mimeType, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 };
+            const recorder = new MediaRecorder(combinedStream, recorderOptions);
+            activeRecorder = recorder;
+
+            recorder.ondataavailable = (event) => {
+              if (event.data && event.data.size > 0) {
+                recordedChunks.push(event.data);
+              }
+            };
+
+            recorder.onstop = () => {
+              if (activeAnimFrame) {
+                cancelAnimationFrame(activeAnimFrame);
+                activeAnimFrame = null;
+              }
+              workerVideo.pause();
+
+              if (abortRequested) {
+                return reject(new Error('Dibatalkan oleh pengguna'));
+              }
+
+              const finalType = recorder.mimeType || mimeType || 'video/webm';
+              const blob = new Blob(recordedChunks, { type: finalType });
+              resolve({
+                blob,
+                mimeType: finalType,
+                startTime,
+                endTime,
+                duration: endTime - startTime
+              });
+            };
+
+            recorder.onerror = (e) => {
+              workerVideo.pause();
+              reject(e.error || new Error('Terjadi kesalahan saat merekam klip'));
+            };
+
+            // Loop rendering frame demi frame
+            const clipDuration = endTime - startTime;
+            function renderLoop() {
+              if (abortRequested) {
+                if (recorder.state !== 'inactive') recorder.stop();
+                return;
+              }
+
+              if (workerVideo.currentTime >= endTime || workerVideo.ended) {
+                ctx.drawImage(
+                  workerVideo,
+                  geometry.sx, geometry.sy, geometry.sWidth, geometry.sHeight,
+                  0, 0, geometry.outWidth, geometry.outHeight
+                );
+                if (recorder.state !== 'inactive') {
+                  recorder.stop();
+                }
+                return;
+              }
+
+              ctx.drawImage(
+                workerVideo,
+                geometry.sx, geometry.sy, geometry.sWidth, geometry.sHeight,
+                0, 0, geometry.outWidth, geometry.outHeight
+              );
+
+              // Update progres keseluruhan
+              const clipProgress = Math.min(1, Math.max(0, (workerVideo.currentTime - startTime) / clipDuration));
+              const overallProgress = (((clipIndex - 1) + clipProgress) / totalClips) * 100;
+              progressBarFill.style.width = `${overallProgress.toFixed(1)}%`;
+              progressPercent.textContent = `${Math.round(overallProgress)}%`;
+
+              activeAnimFrame = requestAnimationFrame(renderLoop);
+            }
+
+            recorder.start(200);
+            await workerVideo.play();
+            activeAnimFrame = requestAnimationFrame(renderLoop);
+
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      // Render Kartu Hasil Klip ke DOM
+      function appendClipCard(clipData, index) {
+        const url = URL.createObjectURL(clipData.blob);
+        generatedUrls.push(url);
+
+        const ext = clipData.mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const baseName = selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, '') : 'video';
+        const fileName = `${baseName}_klip_${String(index).padStart(2, '0')}.${ext}`;
+
+        const card = document.createElement('div');
+        card.className = 'clip-card';
+        card.innerHTML = `
+          <div class="clip-top">
+            <span class="clip-title">Klip #${index}</span>
+            <span class="clip-meta">${formatTime(clipData.startTime)} – ${formatTime(clipData.endTime)} (${Math.round(clipData.duration)} dtk) • ${formatBytes(clipData.blob.size)}</span>
+          </div>
+          <video class="clip-video" src="${url}" controls playsinline preload="metadata"></video>
+          <a href="${url}" download="${fileName}" class="btn-download">
+            ⬇️ Download Klip #${index}
+          </a>
+        `;
+
+        clipsContainer.appendChild(card);
+      }
+
+      // Bersihkan Hasil Sebelumnya
+      function clearPreviousResults() {
+        generatedUrls.forEach((u) => URL.revokeObjectURL(u));
+        generatedUrls = [];
+        clipsContainer.innerHTML = '';
+        resultsSection.classList.remove('active');
+      }
+
+      // Mulai Proses Pemotongan Otomatis
+      startBtn.addEventListener('click', async () => {
+        hideAlert();
+
+        if (!selectedFile || !videoDuration) {
+          showAlert('Silakan pilih video terlebih dahulu.');
+          return;
+        }
+
+        const clipLen = parseInt(durationInput.value, 10);
+        if (!clipLen || clipLen < 2) {
+          showAlert('Durasi per klip minimal adalah 2 detik.');
+          return;
+        }
+
+        if (typeof MediaRecorder === 'undefined') {
+          showAlert('Browser Anda tidak mendukung MediaRecorder API. Silakan gunakan Google Chrome atau Safari versi terbaru.');
+          return;
+        }
+
+        // Pause preview video utama agar tidak bentrok audio
+        sourceVideo.pause();
+
+        clearPreviousResults();
+        isProcessing = true;
+        abortRequested = false;
+
+        // Kunci kontrol UI selama proses
+        startBtn.disabled = true;
+        videoInput.disabled = true;
+        durationInput.disabled = true;
+        presetBtns.forEach((b) => (b.disabled = true));
+        ratioBtns.forEach((b) => (b.disabled = true));
+
+        progressCard.classList.add('active');
+        progressBarFill.style.width = '0%';
+        progressPercent.textContent = '0%';
+
+        const geometry = computeCropGeometry();
+        renderCanvas.width = geometry.outWidth;
+        renderCanvas.height = geometry.outHeight;
+
+        const mimeType = getSupportedMimeType();
+        const totalClips = Math.ceil(videoDuration / clipLen);
+
+        progressCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        try {
+          for (let i = 0; i < totalClips; i++) {
+            if (abortRequested) break;
+
+            const startTime = i * clipLen;
+            const endTime = Math.min(videoDuration, (i + 1) * clipLen);
+
+            // Lewati sisa klip jika kurang dari 0.5 detik
+            if (endTime - startTime < 0.5) break;
+
+            progressStatus.textContent = `Memproses klip ${i + 1} dari ${totalClips}...`;
+
+            const clipResult = await recordSingleClip(
+              i + 1,
+              totalClips,
+              startTime,
+              endTime,
+              geometry,
+              mimeType
+            );
+
+            resultsSection.classList.add('active');
+            appendClipCard(clipResult, i + 1);
+            clipCountBadge.textContent = `${i + 1} Klip`;
+          }
+
+          if (!abortRequested) {
+            progressBarFill.style.width = '100%';
+            progressPercent.textContent = '100%';
+            progressStatus.textContent = 'Selesai! Semua klip siap diunduh.';
+            setTimeout(() => {
+              resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 400);
+          }
+        } catch (err) {
+          if (!abortRequested) {
+            console.error(err);
+            showAlert(`Proses terhenti: ${err.message || 'Gagal memproses video.'}`);
+          }
+        } finally {
+          isProcessing = false;
+          workerVideo.pause();
+          workerVideo.muted = true;
+
+          // Buka kembali kontrol UI
+          startBtn.disabled = false;
+          videoInput.disabled = false;
+          durationInput.disabled = false;
+          presetBtns.forEach((b) => (b.disabled = false));
+          ratioBtns.forEach((b) => (b.disabled = false));
+
+          if (abortRequested) {
+            progressCard.classList.remove('active');
+            showAlert('Proses pemotongan video dibatalkan.');
+          }
+        }
+      });
+
+      // Tombol Batalkan
+      cancelBtn.addEventListener('click', () => {
+        if (!isProcessing) return;
+        abortRequested = true;
+        if (activeAnimFrame) {
+          cancelAnimationFrame(activeAnimFrame);
+          activeAnimFrame = null;
+        }
+        if (activeRecorder && activeRecorder.state !== 'inactive') {
+          activeRecorder.stop();
+        }
+        workerVideo.pause();
+      });
+    })();
+  </script>
+</body>
+</html>
